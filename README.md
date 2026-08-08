@@ -15,14 +15,35 @@ Linux DRM panel driver for the **UCTronics 5" MIPI DSI touchscreen** on the
 
 ```
 panel-uctronics-lcd/    DKMS kernel module source
-  panel-uctronics-lcd.c   the driver (ILI9881C init, 720x1280@59.94)
+  panel-uctronics-lcd.c   the driver (ILI9881C init, 720x1280)
   dkms.conf               DKMS packaging
   Makefile                kbuild one-liner
 overlays/
   rock5a-uctronics-lcd.dtbo   device-tree overlay (panel + backlight + touch)
   rock5a-uctronics-lcd.dts    decompiled source of the same overlay
+  aibox-audio.dts             speaker + mic overlay (mainline drivers only)
+userspace/              buttons, screen power manager, fan, services
 install.sh              one-shot installer (run on the Rock 5A as root)
 docs/DEBUGGING-NOTES.md how the real panel identity was recovered
+docs/HARDWARE-MAP.md    buttons, audio, fan pinout and design notes
+```
+
+## Audio (speaker + mic)
+
+`overlays/aibox-audio.dts` brings up the box's speaker and microphone with
+**stock mainline drivers** (max98357a + dmic-codec + simple-audio-card) on
+I2S1 — no custom kernel code. Compile and enable:
+
+```bash
+dtc -@ -I dts -O dtb -o /boot/overlay-user/aibox-audio.dtbo overlays/aibox-audio.dts
+# then add aibox-audio to user_overlays= in /boot/armbianEnv.txt and reboot
+```
+
+ALSA card `uctronics-codec` (card 0): capture = `hw:0,0`, playback = `hw:0,1`.
+
+```bash
+aplay  -D plughw:0,1 sound.wav                          # speaker
+arecord -D plughw:0,0 -f S16_LE -r 48000 -c 2 rec.wav   # mic
 ```
 
 ## Quick install (on the Rock 5A, as root)

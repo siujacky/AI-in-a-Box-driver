@@ -1,0 +1,108 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * AI-in-a-Box audio for Radxa Rock 5A on mainline kernels.
+ *
+ * Recovered from the vendor 5.10 DT + disassembly of the built-in
+ * snd_soc_uctronics_codec driver:
+ *  - CPU DAI: i2s1 @ fe480000, pinctrl variant m0 (sclk/lrck/sdo0/sdi0,
+ *    no mclk pin), clk-trcm=1 (TX-synced shared clocks), mclk-fs 256
+ *  - Speaker: MAX98357A-style class-D amp, SDMODE on GPIO1 line 13
+ *    (amp enabled only while playing), gain-select GPIO1 lines 3/5/2,
+ *    all initialized low by the vendor driver
+ *  - Mic: I2S MEMS microphone on sdi0 (no control bus)
+ */
+
+/ {
+	compatible = "radxa,rock-5a", "rockchip,rk3588";
+
+	fragment@0 {
+		target = <&i2s1_8ch>;
+		__overlay__ {
+			status = "okay";
+			rockchip,trcm-sync-tx-only;
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2s1m0_sclk &i2s1m0_lrck &i2s1m0_sdo0 &i2s1m0_sdi0>;
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			aibox_amp: aibox-speaker-amp {
+				compatible = "maxim,max98357a";
+				sdmode-gpios = <&gpio1 13 0>;
+				sdmode-delay = <5>;
+				#sound-dai-cells = <0>;
+			};
+
+			aibox_dmic: aibox-mic {
+				compatible = "dmic-codec";
+				num-channels = <2>;
+				#sound-dai-cells = <0>;
+			};
+
+			/*
+			 * Two links on the same I2S DAI: a single multi-codec
+			 * link only exposes playback (amp is playback-only,
+			 * dmic capture-only), so speaker and mic get one
+			 * direction-specific link each.
+			 */
+			aibox-sound {
+				compatible = "simple-audio-card";
+				simple-audio-card,name = "uctronics-codec";
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				simple-audio-card,dai-link@0 {
+					reg = <0>;
+					format = "i2s";
+					mclk-fs = <256>;
+					cpu {
+						sound-dai = <&i2s1_8ch>;
+					};
+					codec {
+						sound-dai = <&aibox_amp>;
+					};
+				};
+
+				simple-audio-card,dai-link@1 {
+					reg = <1>;
+					format = "i2s";
+					mclk-fs = <256>;
+					cpu {
+						sound-dai = <&i2s1_8ch>;
+					};
+					codec {
+						sound-dai = <&aibox_dmic>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&gpio1>;
+		__overlay__ {
+			amp-gainsel-1-hog {
+				gpio-hog;
+				gpios = <3 0>;
+				output-low;
+				line-name = "amp-gainsel-1";
+			};
+			amp-gainsel-2-hog {
+				gpio-hog;
+				gpios = <5 0>;
+				output-low;
+				line-name = "amp-gainsel-2";
+			};
+			amp-gainsel-3-hog {
+				gpio-hog;
+				gpios = <2 0>;
+				output-low;
+				line-name = "amp-gainsel-3";
+			};
+		};
+	};
+};
