@@ -1,0 +1,290 @@
+/dts-v1/;
+
+/ {
+	compatible = "radxa,rock-5a", "rockchip,rk3588s";
+
+	fragment@0 {
+		target-path = "/";
+
+		__overlay__ {
+
+			dsi0-backlight {
+				compatible = "pwm-backlight";
+				pwms = <0xffffffff 0x00 0x61a8 0x00>;
+				brightness-levels = <0x00 0x14 0x28 0x50 0x78 0xa0 0xc8 0xff>;
+				default-brightness-level = <0xc8>;
+				enable-gpios = <0xffffffff 0x1a 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x01>;
+				phandle = <0x02>;
+			};
+
+			vcc-lcd-mipi0 {
+				compatible = "regulator-fixed";
+				regulator-name = "vcc_lcd_mipi0";
+				gpio = <0xffffffff 0x04 0x00>;
+				enable-active-high;
+				regulator-always-on;
+				regulator-boot-on;
+				phandle = <0x03>;
+			};
+
+			vcc-tp {
+				compatible = "regulator-fixed";
+				regulator-name = "vcc_tp";
+				gpio = <0xffffffff 0x1d 0x01>;
+				enable-active-low;
+				regulator-boot-on;
+				regulator-always-on;
+				phandle = <0x0b>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "active";
+			pinctrl-0 = <0xffffffff>;
+		};
+	};
+
+	fragment@2 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@3 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+			rockchip,lane-rate = <0x1e0>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			panel@0 {
+				compatible = "uctronics,uctronics-lcd";
+				reg = <0x00>;
+				backlight = <0x02>;
+				vdd-supply = <0x03>;
+				reset-gpios = <0xffffffff 0x11 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x04>;
+
+				port {
+
+					endpoint {
+						remote-endpoint = <0x05>;
+						phandle = <0x06>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			endpoint {
+				remote-endpoint = <0x06>;
+				phandle = <0x05>;
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			endpoint {
+				remote-endpoint = <0x07>;
+				phandle = <0x08>;
+			};
+		};
+	};
+
+	fragment@6 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			endpoint@4 {
+				reg = <0x04>;
+				remote-endpoint = <0x08>;
+				phandle = <0x07>;
+			};
+		};
+	};
+
+	fragment@7 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			dsi0-lcd {
+
+				dsi0-lcd-rst {
+					rockchip,pins = <0x03 0x11 0x00 0xffffffff>;
+					phandle = <0x04>;
+				};
+
+				dsi0-bl-en {
+					rockchip,pins = <0x03 0x1a 0x00 0xffffffff>;
+					phandle = <0x01>;
+				};
+			};
+
+			gt911 {
+
+				gt911-irq {
+					rockchip,pins = <0x03 0x16 0x00 0xffffffff>;
+					phandle = <0x09>;
+				};
+
+				gt911-rst {
+					rockchip,pins = <0x03 0x15 0x00 0xffffffff>;
+					phandle = <0x0a>;
+				};
+			};
+		};
+	};
+
+	fragment@8 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+			clock-frequency = <0x61a80>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0xffffffff>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			gt911@14 {
+				compatible = "goodix,gt911";
+				reg = <0x14>;
+				irq-gpios = <0xffffffff 0x16 0x01>;
+				reset-gpios = <0xffffffff 0x15 0x01>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x09 0x0a>;
+				touchscreen-size-x = <0x320>;
+				touchscreen-size-y = <0x500>;
+			};
+		};
+	};
+
+	__symbols__ {
+		dsi0_backlight = "/fragment@0/__overlay__/dsi0-backlight";
+		vcc_lcd_mipi0 = "/fragment@0/__overlay__/vcc-lcd-mipi0";
+		vcc_tp = "/fragment@0/__overlay__/vcc-tp";
+		panel_in_dsi0 = "/fragment@3/__overlay__/panel@0/port/endpoint";
+		dsi0_out_ep = "/fragment@4/__overlay__/endpoint";
+		dsi0_in_vp3 = "/fragment@5/__overlay__/endpoint";
+		vp3_out_dsi0 = "/fragment@6/__overlay__/endpoint@4";
+		dsi0_lcd_rst = "/fragment@7/__overlay__/dsi0-lcd/dsi0-lcd-rst";
+		dsi0_bl_en = "/fragment@7/__overlay__/dsi0-lcd/dsi0-bl-en";
+		gt911_irq = "/fragment@7/__overlay__/gt911/gt911-irq";
+		gt911_rst = "/fragment@7/__overlay__/gt911/gt911-rst";
+	};
+
+	__fixups__ {
+		pwm10 = "/fragment@0/__overlay__/dsi0-backlight:pwms:0", "/fragment@1:target:0";
+		gpio3 = "/fragment@0/__overlay__/dsi0-backlight:enable-gpios:0", "/fragment@3/__overlay__/panel@0:reset-gpios:0", "/fragment@8/__overlay__/gt911@14:irq-gpios:0", "/fragment@8/__overlay__/gt911@14:reset-gpios:0";
+		gpio4 = "/fragment@0/__overlay__/vcc-lcd-mipi0:gpio:0";
+		gpio0 = "/fragment@0/__overlay__/vcc-tp:gpio:0";
+		pwm10m2_pins = "/fragment@1/__overlay__:pinctrl-0:0";
+		mipidcphy0 = "/fragment@2:target:0";
+		dsi0 = "/fragment@3:target:0";
+		dsi0_out = "/fragment@4:target:0";
+		dsi0_in = "/fragment@5:target:0";
+		vp3 = "/fragment@6:target:0";
+		pinctrl = "/fragment@7:target:0";
+		pcfg_pull_up = "/fragment@7/__overlay__/dsi0-lcd/dsi0-lcd-rst:rockchip,pins:12", "/fragment@7/__overlay__/dsi0-lcd/dsi0-bl-en:rockchip,pins:12", "/fragment@7/__overlay__/gt911/gt911-rst:rockchip,pins:12";
+		pcfg_pull_none = "/fragment@7/__overlay__/gt911/gt911-irq:rockchip,pins:12";
+		i2c5 = "/fragment@8:target:0";
+		i2c5m2_xfer = "/fragment@8/__overlay__:pinctrl-0:0";
+	};
+
+	__local_fixups__ {
+
+		fragment@0 {
+
+			__overlay__ {
+
+				dsi0-backlight {
+					pinctrl-0 = <0x00>;
+				};
+			};
+		};
+
+		fragment@3 {
+
+			__overlay__ {
+
+				panel@0 {
+					backlight = <0x00>;
+					vdd-supply = <0x00>;
+					pinctrl-0 = <0x00>;
+
+					port {
+
+						endpoint {
+							remote-endpoint = <0x00>;
+						};
+					};
+				};
+			};
+		};
+
+		fragment@4 {
+
+			__overlay__ {
+
+				endpoint {
+					remote-endpoint = <0x00>;
+				};
+			};
+		};
+
+		fragment@5 {
+
+			__overlay__ {
+
+				endpoint {
+					remote-endpoint = <0x00>;
+				};
+			};
+		};
+
+		fragment@6 {
+
+			__overlay__ {
+
+				endpoint@4 {
+					remote-endpoint = <0x00>;
+				};
+			};
+		};
+
+		fragment@8 {
+
+			__overlay__ {
+
+				gt911@14 {
+					pinctrl-0 = <0x00 0x04>;
+				};
+			};
+		};
+	};
+};
