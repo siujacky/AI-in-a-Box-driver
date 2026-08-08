@@ -228,8 +228,15 @@ static int uctronics_get_modes(struct drm_panel *panel, struct drm_connector *co
 	struct drm_display_mode *mode;
 	static const u32 bus_format = MEDIA_BUS_FMT_RGB888_1X24;
 	static const struct drm_display_mode panel_mode = {
-		/* Vendor desc: 66 MHz / (835 x 1318) = 59.94 Hz */
-		.clock		= 66000,
+		/*
+		 * Vendor desc was 66 MHz pixel + fixed 480 Mbps lanes.
+		 * Mainline couples lane rate to pixel clock (x20/3), so
+		 * 72 MHz reproduces the vendor's exact 480 Mbps -- an
+		 * integer PLL ratio (24 MHz x 20). Fractional lane-rate
+		 * settings (e.g. 440 Mbps at 66 MHz) show as faint
+		 * mid-gray haze lines from PLL spurs.
+		 */
+		.clock		= 72000,
 		.hdisplay	= 720,
 		.hsync_start	= 720 + 40,
 		.hsync_end	= 720 + 40 + 20,

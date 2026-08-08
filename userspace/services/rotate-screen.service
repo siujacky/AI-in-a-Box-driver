@@ -1,0 +1,9 @@
+[Unit]
+Description=Rotate Screen
+After=multi-user.target
+
+[Service]
+ExecStart=/bin/sh -c 'echo 1 > /sys/class/graphics/fbcon/rotate'
+
+[Install]
+WantedBy=multi-user.target

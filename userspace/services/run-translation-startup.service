@@ -1,0 +1,11 @@
+[Unit]
+Description=AI in a Box Realtime Translation Startup Service
+
+[Service]
+ExecStart=/bin/sh -c '/home/ubuntu/speech_kit/ai_box/realtime_translation/run_on_aib.sh > /tmp/run_on_aib_log.txt 2>&1'
+WorkingDirectory=/home/ubuntu
+StandardOutput=file:/tmp/run_on_aib_log.txt
+StandardError=file:/tmp/run_on_aib_log.txt
+
+[Install]
+WantedBy=default.target
